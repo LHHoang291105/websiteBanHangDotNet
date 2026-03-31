@@ -1,0 +1,190 @@
+@model WebsiteBanHang.Models.Product
+
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<style>
+    .detail-shell {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 1.5rem;
+        align-items: stretch;
+    }
+    .detail-media,
+    .detail-panel {
+        padding: 2rem;
+    }
+    .detail-media {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(180deg, #f7fbf5 0%, #edf4ef 100%);
+        min-height: 560px;
+    }
+    .detail-media img {
+        width: 100%;
+        max-width: 540px;
+        max-height: 520px;
+        object-fit: contain;
+    }
+    .detail-breadcrumb {
+        color: var(--muted);
+        font-size: 0.92rem;
+    }
+    .detail-breadcrumb a {
+        color: var(--muted);
+        text-decoration: none;
+    }
+    .detail-breadcrumb a:hover {
+        color: var(--text);
+    }
+    .detail-title {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: clamp(2rem, 4vw, 3.4rem);
+        line-height: 1.02;
+        letter-spacing: -0.06em;
+        font-weight: 700;
+        margin: 1rem 0;
+    }
+    .detail-price {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.5rem;
+    }
+    .detail-price strong {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 2rem;
+        font-weight: 700;
+    }
+    .detail-tag {
+        padding: 0.5rem 0.85rem;
+        border-radius: 999px;
+        background: var(--brand-soft);
+        color: var(--brand-deep);
+        font-weight: 700;
+        font-size: 0.82rem;
+    }
+    .detail-copy {
+        color: var(--muted);
+        line-height: 1.9;
+        margin-bottom: 1.75rem;
+    }
+    .qty-shell {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.35rem;
+        border-radius: 18px;
+        background: #f4f7f2;
+        border: 1px solid rgba(22, 48, 32, 0.08);
+        margin-bottom: 1rem;
+    }
+    .qty-btn {
+        width: 46px;
+        height: 46px;
+        border: none;
+        border-radius: 14px;
+        background: transparent;
+        color: var(--text);
+        font-size: 1.15rem;
+        font-weight: 700;
+    }
+    .qty-value {
+        width: 72px;
+        border: none;
+        background: transparent;
+        text-align: center;
+        font-weight: 700;
+    }
+    .detail-feature-list {
+        display: grid;
+        gap: 0.8rem;
+        margin-top: 2rem;
+    }
+    .detail-feature {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        color: var(--muted);
+    }
+    .detail-feature i {
+        width: 38px;
+        height: 38px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 14px;
+        background: #f1f9f2;
+        color: var(--brand-deep);
+    }
+    @@media (max-width: 991.98px) {
+        .detail-shell {
+            grid-template-columns: 1fr;
+        }
+        .detail-media {
+            min-height: 320px;
+        }
+    }
+</style>
+
+<div class="mb-4 detail-breadcrumb">
+    <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+    <span class="mx-2">/</span>
+    <span>@(Model.Category?.Name ?? "Danh mục")</span>
+    <span class="mx-2">/</span>
+    <strong>@Model.Name</strong>
+</div>
+
+<section class="detail-shell">
+    <div class="soft-card detail-media">
+        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+        {
+            <img src="@Model.ImageUrl" alt="@Model.Name" />
+        }
+        else
+        {
+            <div class="text-center text-muted">
+                <i class="bi bi-image fs-1 d-block mb-3"></i>
+                Chưa có hình ảnh sản phẩm
+            </div>
+        }
+    </div>
+
+    <div class="glass-panel detail-panel">
+        <span class="eyebrow"><i class="bi bi-box-seam"></i> @(Model.Category?.Name ?? "Sản phẩm")</span>
+        <h1 class="detail-title">@Model.Name</h1>
+
+        <div class="detail-price">
+            <strong>@Model.Price.ToString("#,##0") ₫</strong>
+            <span class="detail-tag">Freeship toàn quốc</span>
+        </div>
+
+        <p class="detail-copy">
+            @(string.IsNullOrWhiteSpace(Model.Description)
+                ? "Sản phẩm được trình bày với bố cục tập trung vào hình ảnh, giá trị sử dụng và thao tác mua nhanh, giúp khách hàng ra quyết định dễ hơn."
+                : Model.Description)
+        </p>
+
+        <form asp-controller="Cart" asp-action="AddToCart" method="post">
+            <input type="hidden" name="productId" value="@Model.Id" />
+            <label class="form-label fw-bold">Số lượng</label>
+            <div class="qty-shell">
+                <button type="button" class="qty-btn" onclick="document.getElementById('qty').stepDown()">-</button>
+                <input type="number" id="qty" name="quantity" class="qty-value" value="1" min="1" max="99" />
+                <button type="button" class="qty-btn" onclick="document.getElementById('qty').stepUp()">+</button>
+            </div>
+            <div class="d-grid gap-3 mt-3">
+                <button type="submit" class="btn btn-brand btn-lg">Thêm vào giỏ hàng</button>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-neutral">Tiếp tục xem sản phẩm khác</a>
+            </div>
+        </form>
+
+        <div class="detail-feature-list">
+            <div class="detail-feature"><i class="bi bi-patch-check"></i><span>Cam kết sản phẩm chính hãng và thông tin minh bạch.</span></div>
+            <div class="detail-feature"><i class="bi bi-arrow-repeat"></i><span>Hỗ trợ đổi trả trong thời gian quy định.</span></div>
+            <div class="detail-feature"><i class="bi bi-shield-check"></i><span>Thanh toán và xử lý đơn hàng theo luồng rõ ràng, dễ theo dõi.</span></div>
+        </div>
+    </div>
+</section>

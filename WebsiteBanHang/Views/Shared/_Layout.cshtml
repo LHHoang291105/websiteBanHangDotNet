@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Website Bán Hàng</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/WebsiteBanHang.styles.css" asp-append-version="true" />
+</head>
+<body class="page-shell d-flex flex-column">
+    <header>
+        <nav class="navbar navbar-expand-lg app-navbar">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-3 me-4" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="brand-mark"><i class="bi bi-bag-heart-fill"></i></span>
+                    <span>
+                        <span class="brand-text d-block">WebBanHang</span>
+                        <small class="text-muted fw-semibold">Mua sắm tinh gọn, trải nghiệm mượt mà</small>
+                    </span>
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="navbar-collapse collapse d-lg-flex justify-content-between align-items-lg-center">
+                    <ul class="navbar-nav flex-grow-1 align-items-lg-center gap-lg-2">
+                        <li class="nav-item">
+                            <a class="nav-link nav-pill" asp-area="" asp-controller="Home" asp-action="Index">Trang chủ</a>
+                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link nav-pill" asp-controller="Order" asp-action="OrderHistory">
+                                    <i class="bi bi-clock-history me-1"></i> Đơn hàng
+                                </a>
+                            </li>
+                            @if (User.IsInRole("Admin") || User.IsInRole("Staff"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link nav-pill" asp-area="Admin" asp-controller="Home" asp-action="Index">
+                                        <i class="bi bi-shield-check me-1"></i> Quản trị
+                                    </a>
+                                </li>
+                            }
+                        }
+                    </ul>
+
+                    <ul class="navbar-nav align-items-lg-center gap-lg-2 mt-3 mt-lg-0">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item me-2">
+                                <a class="nav-link nav-outline position-relative d-inline-flex align-items-center gap-2" asp-controller="Cart" asp-action="Index">
+                                    <i class="bi bi-bag" style="font-size:1.1rem"></i>
+                                    @{
+                                        int dbCartCount = 0;
+                                        var userId = Context.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+                                        if (userId != null)
+                                        {
+                                            var dbCtx = Context.RequestServices.GetService<WebsiteBanHang.Models.ApplicationDbContext>();
+                                            dbCartCount = dbCtx?.CartItems
+                                                .Where(ci => ci.Cart.UserId == userId)
+                                                .Sum(ci => (int?)ci.Quantity) ?? 0;
+                                        }
+                                    }
+                                    @if (dbCartCount > 0)
+                                    {
+                                        <span class="cart-badge">@dbCartCount</span>
+                                    }
+                                    <span>Giỏ hàng</span>
+                                </a>
+                            </li>
+                        }
+                        <partial name="_LoginPartial" />
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container main-container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="footer-custom mt-auto">
+        <div class="container">
+            <div class="footer-card d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+                <div>
+                    <div class="fw-bold mb-1">WebBanHang</div>
+                    <div class="small">Giao diện mua sắm hiện đại dành cho trải nghiệm nhanh, rõ và dễ dùng.</div>
+                </div>
+                <div class="small">
+                    &copy; 2026 - <a asp-area="" asp-controller="Home" asp-action="Privacy">Chính sách bảo mật</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

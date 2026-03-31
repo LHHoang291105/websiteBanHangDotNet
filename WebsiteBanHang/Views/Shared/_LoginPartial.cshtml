@@ -1,0 +1,27 @@
+@using Microsoft.AspNetCore.Identity
+
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@if (SignInManager.IsSignedIn(User))
+{
+    <li class="nav-item">
+        <a id="manage" class="nav-link nav-pill fw-bold" asp-area="Identity" asp-page="/Account/Profile" title="Profile">
+            <i class="bi bi-person-circle me-1"></i> Xin chào @UserManager.GetUserName(User)!
+        </a>
+    </li>
+    <li class="nav-item ms-sm-3 mt-2 mt-sm-0">
+        <form id="logoutForm" class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+            <button id="logout" type="submit" class="btn btn-neutral btn-sm fw-bold px-3 py-2">Đăng xuất</button>
+        </form>
+    </li>
+}
+else
+{
+    <li class="nav-item">
+        <a class="nav-link nav-pill fw-bold px-3" id="login" asp-area="Identity" asp-page="/Account/Login">Đăng nhập</a>
+    </li>
+    <li class="nav-item ms-sm-2 mt-2 mt-sm-0">
+        <a class="btn nav-cta btn-sm fw-bold px-4 py-2" id="register" asp-area="Identity" asp-page="/Account/Register">Đăng ký</a>
+    </li>
+}

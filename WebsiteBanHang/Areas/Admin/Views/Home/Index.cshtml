@@ -1,0 +1,152 @@
+@model IEnumerable<WebsiteBanHang.Models.Order>
+@{
+    ViewData["Title"] = "Dashboard Admin";
+}
+
+<div class="container-fluid">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <h1 class="h3 mb-0 text-gray-800 fw-bold">Dashboard Quản Trị</h1>
+        <a href="#" class="d-none d-sm-inline-block btn btn-sm btn-primary shadow-sm">
+            <i class="fas fa-download fa-sm text-white-50 mr-2"></i> Báo cáo doanh thu
+        </a>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="row">
+        <!-- Doanh thu Card -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-success shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                                Tổng Doanh Thu (Hoàn thành)</div>
+                            <div class="h4 mb-0 font-weight-bold text-gray-800">
+                                @ViewBag.TotalRevenue?.ToString("#,##0") ₫
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Orders Card -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-info shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                                Số Lượng Đơn Hàng</div>
+                            <div class="h4 mb-0 font-weight-bold text-gray-800">@ViewBag.TotalOrders</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-shopping-cart fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Card -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-warning shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                                Sản Phẩm & Phân Loại</div>
+                            <div class="h5 mb-0 font-weight-bold text-gray-800">
+                                @ViewBag.TotalProducts SP / @ViewBag.TotalCategories DM
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-box fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Users Card -->
+        <div class="col-xl-3 col-md-6 mb-4">
+            <div class="card border-left-primary shadow h-100 py-2">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col mr-2">
+                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                                Tài Khoản Người Dùng</div>
+                            <div class="h4 mb-0 font-weight-bold text-gray-800">@ViewBag.TotalUsers</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="fas fa-users fa-2x text-gray-300"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Orders -->
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                    <h6 class="m-0 font-weight-bold text-primary">Đơn hàng mới nhất</h6>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Mã Đơn</th>
+                                    <th>Thời gian</th>
+                                    <th>Khách hàng</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var order in Model)
+                                {
+                                    <tr>
+                                        <td><a asp-controller="Order" asp-action="Details" asp-route-id="@order.Id">#ORD-@order.Id.ToString("D4")</a></td>
+                                        <td>@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                        <td>@order.ReceiverName</td>
+                                        <td class="fw-bold">@order.TotalAmount.ToString("#,##0") ₫</td>
+                                        <td>
+                                            @{
+                                                string dCls = order.Status switch
+                                                {
+                                                    "Pending" => "badge bg-warning text-dark",
+                                                    "Confirmed" => "badge bg-info",
+                                                    "Shipping" => "badge bg-primary",
+                                                    "Completed" => "badge bg-success",
+                                                    "Cancelled" => "badge bg-danger",
+                                                    _ => "badge bg-secondary"
+                                                };
+                                                string dLbl = order.Status switch
+                                                {
+                                                    "Pending" => "Chờ duyệt",
+                                                    "Confirmed" => "Đã xác nhận",
+                                                    "Shipping" => "Giao hàng",
+                                                    "Completed" => "Hoàn thành",
+                                                    "Cancelled" => "Đã hủy",
+                                                    _ => order.Status
+                                                };
+                                            }
+                                            <span class="@dCls">@dLbl</span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

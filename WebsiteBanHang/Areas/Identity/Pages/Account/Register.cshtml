@@ -1,0 +1,206 @@
+@page
+@model RegisterModel
+
+@{
+    ViewData["Title"] = "Đăng ký - WebBanHang";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>@ViewData["Title"]</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              colors: {
+                "on-secondary-fixed": "#004123",
+                "on-primary-fixed": "#004615",
+                "on-primary-container": "#005b1d",
+                "on-error-container": "#520c00",
+                "inverse-primary": "#38fd69",
+                "on-background": "#2a2f32",
+                "error-container": "#f95630",
+                "secondary-fixed-dim": "#67e099",
+                "secondary-container": "#75efa6",
+                "on-surface": "#2a2f32",
+                "inverse-surface": "#0a0f12",
+                "surface-container-highest": "#d7dee3",
+                "on-tertiary-container": "#004f59",
+                "tertiary-fixed": "#07e6ff",
+                "secondary": "#006a3c",
+                "primary": "#006b24",
+                "surface-container": "#e3e9ee",
+                "tertiary-container": "#07e6ff",
+                "surface-bright": "#f3f7fb",
+                "on-tertiary-fixed": "#003a42",
+                "primary-fixed": "#38fd69",
+                "inverse-on-surface": "#999da1",
+                "tertiary-dim": "#005862",
+                "tertiary": "#006571",
+                "primary-dim": "#005d1e",
+                "on-tertiary-fixed-variant": "#005964",
+                "on-primary-fixed-variant": "#006622",
+                "outline-variant": "#a9aeb1",
+                "surface": "#f3f7fb",
+                "primary-fixed-dim": "#1aee5d",
+                "on-surface-variant": "#575c60",
+                "on-error": "#ffefec",
+                "on-primary": "#d0ffcc",
+                "outline": "#73777b",
+                "surface-tint": "#006b24",
+                "on-secondary": "#cbffd9",
+                "error": "#b02500",
+                "primary-container": "#38fd69",
+                "on-secondary-container": "#005731",
+                "on-tertiary": "#d7f9ff",
+                "background": "#f3f7fb",
+                "surface-container-lowest": "#ffffff",
+                "surface-dim": "#ced5db",
+                "surface-container-low": "#ecf1f6",
+                "tertiary-fixed-dim": "#00d7ee",
+                "on-secondary-fixed-variant": "#006137",
+                "secondary-dim": "#005c34",
+                "surface-variant": "#d7dee3",
+                "surface-container-high": "#dde3e8",
+                "secondary-fixed": "#75efa6",
+                "error-dim": "#b92902"
+              },
+              fontFamily: {
+                "headline": ["Manrope"],
+                "body": ["Inter"],
+                "label": ["Inter"]
+              },
+              borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+            },
+          },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .ghost-border {
+            border: 1px solid rgba(169, 174, 177, 0.15);
+        }
+        .premium-shadow {
+            box-shadow: 0px 12px 32px -4px rgba(42, 47, 50, 0.06);
+        }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-surface min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="fixed top-0 w-full z-50 bg-[#f3f7fb] dark:bg-slate-900">
+<nav class="flex justify-between items-center px-8 h-16 w-full max-w-7xl mx-auto">
+<div class="flex items-center gap-2 text-[#006b24] dark:text-[#38fd69] font-black text-2xl tracking-tight font-headline">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">storefront</span>
+                WebBanHang
+            </div>
+<div class="hidden md:flex items-center gap-6">
+<a class="text-[#2a2f32] dark:text-slate-400 font-medium hover:text-[#006b24] transition-colors duration-200" href="#">Trợ giúp</a>
+<a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="bg-[#006b24] text-[#d0ffcc] px-5 py-2 rounded-lg font-bold text-sm active:scale-95 duration-150 transition-all">Đăng nhập</a>
+</div>
+</nav>
+</header>
+<main class="flex-grow flex items-center justify-center px-4 pt-24 pb-12">
+<div class="w-full max-w-xl">
+<!-- Registration Card -->
+<div class="bg-surface-container-lowest premium-shadow rounded-xl overflow-hidden p-8 md:p-12">
+<div class="mb-10 text-center">
+<h1 class="font-headline font-extrabold text-3xl text-on-surface mb-2 tracking-tight">Tạo tài khoản mới</h1>
+<p class="text-on-surface-variant font-medium">Bắt đầu hành trình kinh doanh chuyên nghiệp cùng WebBanHang</p>
+</div>
+<form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="space-y-6">
+<div asp-validation-summary="ModelOnly" class="text-error-dim mb-3 list-none text-sm text-center font-medium" role="alert"></div>
+
+<div class="grid grid-cols-1 gap-6">
+<!-- Full Name -->
+<div class="space-y-2">
+<label class="block text-sm font-bold text-on-surface font-label" asp-for="Input.FullName">Họ và Tên</label>
+<input asp-for="Input.FullName" class="w-full px-4 py-3 bg-surface-container-lowest ghost-border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-all outline-none text-on-surface placeholder:text-outline-variant" placeholder="Nguyễn Văn A" type="text" autocomplete="name" />
+<span class="text-error-dim text-xs mt-1 block font-medium" asp-validation-for="Input.FullName"></span>
+</div>
+
+<!-- Email -->
+<div class="space-y-2">
+<label class="block text-sm font-bold text-on-surface font-label" asp-for="Input.Email">Địa chỉ Email</label>
+<input asp-for="Input.Email" class="w-full px-4 py-3 bg-surface-container-lowest ghost-border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-all outline-none text-on-surface placeholder:text-outline-variant" placeholder="example@webbanhang.vn" type="email" autocomplete="email" />
+<span class="text-error-dim text-xs mt-1 block font-medium" asp-validation-for="Input.Email"></span>
+</div>
+
+
+<!-- Password Group -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<div class="space-y-2">
+<label class="block text-sm font-bold text-on-surface font-label" asp-for="Input.Password">Mật khẩu</label>
+<input asp-for="Input.Password" class="w-full px-4 py-3 bg-surface-container-lowest ghost-border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-all outline-none text-on-surface placeholder:text-outline-variant" placeholder="••••••••" type="password" autocomplete="new-password"/>
+<span class="text-error-dim text-xs mt-1 block font-medium" asp-validation-for="Input.Password"></span>
+</div>
+<div class="space-y-2">
+<label class="block text-sm font-bold text-on-surface font-label" asp-for="Input.ConfirmPassword">Xác nhận Mật khẩu</label>
+<input asp-for="Input.ConfirmPassword" class="w-full px-4 py-3 bg-surface-container-lowest ghost-border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary transition-all outline-none text-on-surface placeholder:text-outline-variant" placeholder="••••••••" type="password" autocomplete="new-password"/>
+<span class="text-error-dim text-xs mt-1 block font-medium" asp-validation-for="Input.ConfirmPassword"></span>
+</div>
+</div>
+</div>
+
+<!-- Terms checkbox -->
+<div class="flex items-start gap-3 mt-4">
+<input class="mt-1 rounded text-primary focus:ring-primary-container border-outline-variant" id="terms" type="checkbox" required/>
+<label class="text-xs text-on-surface-variant leading-relaxed select-none" for="terms">
+                            Tôi đồng ý với các <a class="text-primary font-semibold hover:underline" href="#">Điều khoản dịch vụ</a> và <a class="text-primary font-semibold hover:underline" href="#">Chính sách bảo mật</a> của WebBanHang.
+                        </label>
+</div>
+
+<!-- Register Button -->
+<button class="w-full py-4 bg-primary text-on-primary rounded-lg font-bold text-lg premium-shadow hover:bg-primary-dim transition-all active:scale-[0.98] flex items-center justify-center gap-2" id="registerSubmit" type="submit">
+                        Đăng ký ngay
+                    </button>
+</form>
+
+<div class="mt-8 pt-8 border-t border-surface-container text-center">
+<p class="text-on-surface-variant">
+                        Đã có tài khoản? 
+                        <a class="text-primary font-bold hover:underline transition-all" asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl">Đăng nhập</a>
+</p>
+</div>
+</div>
+
+<!-- Decorative Trust Badges -->
+<div class="mt-8 flex justify-center items-center gap-8 opacity-60">
+<div class="flex items-center gap-2 text-xs font-semibold text-on-surface">
+<span class="material-symbols-outlined text-lg">verified_user</span>
+                    Bảo mật SSL 256-bit
+                </div>
+<div class="flex items-center gap-2 text-xs font-semibold text-on-surface">
+<span class="material-symbols-outlined text-lg">cloud_done</span>
+                    Lưu trữ đám mây
+                </div>
+</div>
+</div>
+</main>
+<!-- Footer -->
+<footer class="w-full py-6 mt-auto">
+<div class="flex flex-col md:flex-row justify-between items-center px-8 w-full max-w-7xl mx-auto font-label text-sm text-on-surface-variant">
+<div class="mb-4 md:mb-0">
+                © 2024 <span class="text-[#006b24] font-bold">WebBanHang</span>. Hệ thống quản trị TMĐT cao cấp.
+            </div>
+<div class="flex gap-6">
+<a class="text-slate-500 hover:text-[#38fd69] transition-all" href="#">Điều khoản</a>
+<a class="text-slate-500 hover:text-[#38fd69] transition-all" href="#">Bảo mật</a>
+<a class="text-slate-500 hover:text-[#38fd69] transition-all" href="#">Trợ giúp</a>
+</div>
+</div>
+</footer>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+</body>
+</html>

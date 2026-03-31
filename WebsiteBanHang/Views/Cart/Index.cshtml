@@ -1,0 +1,176 @@
+@model WebsiteBanHang.Models.Cart?
+@{
+    ViewData["Title"] = "Giỏ hàng của bạn";
+    decimal total = 0;
+}
+
+<style>
+    .cart-header {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        align-items: end;
+        margin-bottom: 1.5rem;
+    }
+    .cart-title {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: clamp(2rem, 3vw, 3rem);
+        letter-spacing: -0.05em;
+        font-weight: 700;
+        margin: 0.6rem 0 0;
+    }
+    .cart-subtitle {
+        color: var(--muted);
+        max-width: 56ch;
+        margin: 0;
+    }
+    .cart-item-card {
+        padding: 1.15rem;
+    }
+    .cart-thumb {
+        width: 92px;
+        height: 92px;
+        border-radius: 20px;
+        object-fit: cover;
+        background: linear-gradient(180deg, #f5faf4 0%, #edf3ed 100%);
+    }
+    .qty-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.4rem;
+        border-radius: 999px;
+        background: #f5f8f4;
+    }
+    .qty-actions a {
+        width: 36px;
+        height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        background: #fff;
+        text-decoration: none;
+        color: var(--text);
+        border: 1px solid rgba(22, 48, 32, 0.08);
+    }
+    .summary-card {
+        top: 104px;
+        padding: 1.5rem;
+    }
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 0.85rem;
+        color: var(--muted);
+    }
+    .summary-total {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 1.45rem;
+        font-weight: 700;
+        margin: 1.2rem 0 1.5rem;
+    }
+    @@media (max-width: 991.98px) {
+        .cart-header {
+            flex-direction: column;
+            align-items: start;
+        }
+    }
+</style>
+
+<div class="cart-header">
+    <div>
+        <span class="eyebrow"><i class="bi bi-bag-check"></i> Trước khi thanh toán</span>
+        <h1 class="cart-title">Giỏ hàng của bạn</h1>
+        <p class="cart-subtitle">Xem nhanh sản phẩm đã chọn, điều chỉnh số lượng và chuyển sang bước xác nhận đơn hàng với bố cục rõ ràng hơn.</p>
+    </div>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-neutral">Tiếp tục mua sắm</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success border-0 rounded-4 shadow-sm">
+        <i class="bi bi-check-circle-fill me-2"></i>@TempData["Success"]
+    </div>
+}
+
+@if (Model == null || !Model.CartItems.Any())
+{
+    <div class="glass-panel section-shell text-center py-5">
+        <div class="empty-state-icon"><i class="bi bi-cart-x"></i></div>
+        <h3 class="section-heading mb-2">Giỏ hàng đang trống</h3>
+        <p class="text-muted mb-4">Bạn chưa thêm sản phẩm nào. Hãy bắt đầu với những mặt hàng nổi bật ở trang chủ.</p>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-brand">Khám phá sản phẩm</a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-8">
+            @foreach (var item in Model.CartItems)
+            {
+                decimal subtotal = item.Product.Price * item.Quantity;
+                total += subtotal;
+                <div class="soft-card cart-item-card mb-3">
+                    <div class="d-flex flex-column flex-md-row align-items-md-center gap-3">
+                        <img src="@(item.Product.ImageUrl ?? "/images/no-image.png")" alt="@item.Product.Name" class="cart-thumb" />
+
+                        <div class="flex-grow-1">
+                            <div class="fw-bold fs-5">@item.Product.Name</div>
+                            <div class="text-muted mt-1">@item.Product.Price.ToString("#,##0") ₫ / sản phẩm</div>
+                        </div>
+
+                        <div class="qty-actions">
+                            <a asp-action="UpdateQuantity" asp-route-cartItemId="@item.Id" asp-route-quantity="@(item.Quantity - 1)"><i class="bi bi-dash"></i></a>
+                            <span class="fw-bold px-2">@item.Quantity</span>
+                            <a asp-action="UpdateQuantity" asp-route-cartItemId="@item.Id" asp-route-quantity="@(item.Quantity + 1)"><i class="bi bi-plus"></i></a>
+                        </div>
+
+                        <div class="text-end" style="min-width: 130px;">
+                            <div class="text-muted small">Tạm tính</div>
+                            <div class="fw-bold fs-5 text-success">@subtotal.ToString("#,##0") ₫</div>
+                        </div>
+
+                        <form asp-action="RemoveItem" method="post" class="m-0">
+                            <input type="hidden" name="cartItemId" value="@item.Id" />
+                            <button type="submit" class="btn btn-light rounded-circle border" onclick="return confirm('Xóa sản phẩm này?')">
+                                <i class="bi bi-trash3"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="col-lg-4">
+            <div class="glass-panel summary-card sticky-top">
+                <span class="eyebrow mb-3"><i class="bi bi-receipt"></i> Tóm tắt đơn hàng</span>
+                <div class="summary-row">
+                    <span>Tạm tính (@Model.CartItems.Count sản phẩm)</span>
+                    <strong class="text-dark">@total.ToString("#,##0") ₫</strong>
+                </div>
+                <div class="summary-row">
+                    <span>Phí vận chuyển</span>
+                    <strong class="text-success">Miễn phí</strong>
+                </div>
+                <div class="summary-row mb-0">
+                    <span>Ưu đãi giao diện mới</span>
+                    <strong class="text-dark">Đơn giản hơn</strong>
+                </div>
+                <hr />
+                <div class="summary-total">
+                    <span>Tổng cộng</span>
+                    <span>@total.ToString("#,##0") ₫</span>
+                </div>
+                <div class="d-grid gap-3">
+                    <a asp-controller="Order" asp-action="Checkout" class="btn btn-brand btn-lg">Tiến hành thanh toán</a>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-neutral">Xem thêm sản phẩm</a>
+                </div>
+            </div>
+        </div>
+    </div>
+}

@@ -1,0 +1,26 @@
+@{
+    ViewData["Title"] = "Tạo Vai Trò Mới";
+}
+
+<div class="container-fluid">
+    <div class="card shadow mb-4 col-md-6 mx-auto">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">Tạo Vai Trò (Role)</h6>
+        </div>
+        <div class="card-body">
+            <div asp-validation-summary="All" class="text-danger"></div>
+            
+            <form asp-action="Create" method="post">
+                <div class="form-group mb-4">
+                    <label class="font-weight-bold">Tên Role mới</label>
+                    <input type="text" name="roleName" class="form-control" placeholder="Ví dụ: Manager" required />
+                </div>
+                
+                <div class="d-flex justify-content-between mt-4">
+                    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
+                    <button type="submit" class="btn btn-success"><i class="fas fa-save"></i> Lưu Role</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,99 @@
+@model WebsiteBanHang.Models.Order
+@{
+    ViewData["Title"] = "Đặt hàng thành công";
+}
+
+<style>
+    .success-container {
+        max-width: 600px;
+        margin: 60px auto;
+        text-align: center;
+        background: #fff;
+        border-radius: 20px;
+        border: 1px solid #f1f5f9;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.03);
+        padding: 60px 40px;
+    }
+    .success-icon {
+        width: 100px;
+        height: 100px;
+        background: rgba(19,236,91,0.1);
+        color: #13ec5b;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 50px;
+        margin: 0 auto 30px;
+    }
+    .success-title {
+        font-weight: 800;
+        font-size: 2rem;
+        color: #1e293b;
+        margin-bottom: 16px;
+        letter-spacing: -0.5px;
+    }
+    .success-text {
+        color: #64748b;
+        font-size: 1.1rem;
+        margin-bottom: 40px;
+    }
+    .order-summary {
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 24px;
+        text-align: left;
+        margin-bottom: 40px;
+        border: 1px dashed #e2e8f0;
+    }
+    .order-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        color: #475569;
+    }
+    .order-row:last-child { margin-bottom: 0; }
+    .order-label { font-weight: 600; }
+    .order-value { font-weight: 700; color: #1e293b; }
+    .btn-return {
+        background: #1e293b;
+        color: #fff;
+        border: none;
+        padding: 16px 32px;
+        border-radius: 12px;
+        font-weight: 700;
+        font-size: 1.1rem;
+        transition: all 0.3s;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn-return:hover {
+        background: #13ec5b;
+        color: #004615;
+        transform: translateY(-2px);
+    }
+</style>
+
+<div class="success-container">
+    <div class="success-icon">✓</div>
+    
+    <h1 class="success-title">Đặt hàng thành công!</h1>
+    <p class="success-text">Cảm ơn bạn đã tin tưởng và mua sắm tại WebBanHang. Đơn hàng của bạn đang được xử lý.</p>
+    
+    <div class="order-summary">
+        <div class="order-row">
+            <span class="order-label">Mã đơn hàng</span>
+            <span class="order-value">#ORD-@Model.Id.ToString("D5")</span>
+        </div>
+        <div class="order-row">
+            <span class="order-label">Người nhận</span>
+            <span class="order-value">@Model.ReceiverName</span>
+        </div>
+        <div class="order-row">
+            <span class="order-label">Tổng thanh toán</span>
+            <span class="order-value" style="color:#13ec5b; font-size:1.1rem;">@Model.TotalAmount.ToString("#,##0") ₫</span>
+        </div>
+    </div>
+    
+    <a asp-controller="Home" asp-action="Index" class="btn-return">Tiếp tục mua sắm</a>
+</div>

@@ -1,0 +1,96 @@
+@model WebsiteBanHang.Models.Order
+@{
+    ViewData["Title"] = "Chi tiết Đơn hàng - #ORD-" + Model.Id.ToString("D4");
+    string badgeClass = Model.Status switch
+    {
+        "Pending" => "bg-warning text-dark",
+        "Confirmed" => "bg-info",
+        "Shipping" => "bg-primary",
+        "Completed" => "bg-success",
+        "Cancelled" => "bg-danger",
+        _ => "bg-secondary"
+    };
+    string statusText = Model.Status switch
+    {
+        "Pending" => "Chờ xác nhận",
+        "Confirmed" => "Đã xác nhận",
+        "Shipping" => "Đang giao hàng",
+        "Completed" => "Đã hoàn thành",
+        "Cancelled" => "Đã hủy",
+        _ => Model.Status
+    };
+}
+
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <h2 class="fw-bold mb-0">Đơn hàng #ORD-@Model.Id.ToString("D4")</h2>
+        <span class="badge @badgeClass fs-5 px-4 py-2">@statusText</span>
+    </div>
+
+    <div class="row g-4">
+        <!-- Order Details List -->
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body p-0">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th colspan="2">Sản phẩm</th>
+                                <th class="text-center">Đơn giá</th>
+                                <th class="text-center">SL</th>
+                                <th class="text-end">Thành tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderDetails)
+                            {
+                                <tr>
+                                    <td style="width:70px">
+                                        <img src="@(item.Product?.ImageUrl ?? "/images/no-image.png")" alt="@item.Product?.Name"
+                                             style="width:60px;height:60px;object-fit:cover;border-radius:8px;" />
+                                    </td>
+                                    <td class="fw-semibold">@item.Product?.Name</td>
+                                    <td class="text-center">@item.UnitPrice.ToString("#,##0") ₫</td>
+                                    <td class="text-center">@item.Quantity</td>
+                                    <td class="text-end fw-bold">@((item.UnitPrice * item.Quantity).ToString("#,##0")) ₫</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <td colspan="4" class="text-end fw-bold">Tổng cộng:</td>
+                                <td class="text-end fw-bold fs-5 text-danger">@Model.TotalAmount.ToString("#,##0") ₫</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shipping Info -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4">
+                <h6 class="fw-bold mb-3">Thông tin giao hàng</h6>
+                <dl>
+                    <dt class="text-muted small">Người nhận</dt>
+                    <dd class="fw-semibold">@Model.ReceiverName</dd>
+                    <dt class="text-muted small">Điện thoại</dt>
+                    <dd>@Model.PhoneNumber</dd>
+                    <dt class="text-muted small">Địa chỉ</dt>
+                    <dd>@Model.ShippingAddress</dd>
+                    @if (!string.IsNullOrEmpty(Model.Note))
+                    {
+                        <dt class="text-muted small">Ghi chú</dt>
+                        <dd class="fst-italic">@Model.Note</dd>
+                    }
+                    <dt class="text-muted small">Ngày đặt</dt>
+                    <dd>@Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</dd>
+                </dl>
+
+                <a asp-action="OrderHistory" class="btn btn-outline-secondary w-100 mt-3">
+                    <i class="bi bi-arrow-left me-2"></i>Về lịch sử đơn hàng
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

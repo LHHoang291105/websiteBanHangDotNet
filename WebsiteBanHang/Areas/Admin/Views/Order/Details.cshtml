@@ -1,0 +1,124 @@
+@model WebsiteBanHang.Models.Order
+@{
+    ViewData["Title"] = "Chi tiết Đơn hàng";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-primary">Đơn hàng #ORD-@Model.Id.ToString("D4")</h2>
+        <a asp-action="Index" class="btn btn-secondary">Quay lại danh sách</a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    <div class="row">
+        <!-- Cột thông tin Đơn hàng -->
+        <div class="col-md-5">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-white">
+                    <h6 class="m-0 font-weight-bold">Thông tin giao hàng</h6>
+                </div>
+                <div class="card-body">
+                    <table class="table table-borderless table-sm">
+                        <tr><td width="140" class="text-muted fw-bold">Người nhận:</td><td>@Model.ReceiverName</td></tr>
+                        <tr><td class="text-muted fw-bold">Điện thoại:</td><td>@Model.PhoneNumber</td></tr>
+                        <tr><td class="text-muted fw-bold">Địa chỉ:</td><td>@Model.ShippingAddress</td></tr>
+                        <tr><td class="text-muted fw-bold">Ngày đặt:</td><td>@Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</td></tr>
+                        <tr><td class="text-muted fw-bold">Ghi chú:</td><td>@Model.Note</td></tr>
+                        <tr>
+                            <td class="text-muted fw-bold">Trạng thái:</td>
+                            <td>
+                                @{
+                                    string sCls = Model.Status switch
+                                    {
+                                        "Pending" => "badge bg-warning text-dark fs-6",
+                                        "Confirmed" => "badge bg-info fs-6",
+                                        "Shipping" => "badge bg-primary fs-6",
+                                        "Completed" => "badge bg-success fs-6",
+                                        "Cancelled" => "badge bg-danger fs-6",
+                                        _ => "badge bg-secondary fs-6"
+                                    };
+                                    string sLbl = Model.Status switch
+                                    {
+                                        "Pending" => "Chờ xác nhận",
+                                        "Confirmed" => "Đã xác nhận",
+                                        "Shipping" => "Đang giao",
+                                        "Completed" => "Hoàn thành",
+                                        "Cancelled" => "Đã hủy",
+                                        _ => Model.Status
+                                    };
+                                }
+                                <span class="@sCls">@sLbl</span>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Cập nhật trạng thái -->
+            <div class="card shadow mb-4 border-left-primary">
+                <div class="card-body">
+                    <h6 class="font-weight-bold text-primary mb-3">Cập nhật Trạng thái</h6>
+                    <form asp-action="UpdateStatus" method="post" class="d-flex gap-2">
+                        <input type="hidden" name="id" value="@Model.Id" />
+                        <select name="status" class="form-select flex-grow-1" required>
+                            <option value="">-- Chọn Trạng thái --</option>
+                            <option value="Pending" selected="@(Model.Status=="Pending")">Chờ xác nhận (Pending)</option>
+                            <option value="Confirmed" selected="@(Model.Status=="Confirmed")">Đã xác nhận (Confirmed)</option>
+                            <option value="Shipping" selected="@(Model.Status=="Shipping")">Đang giao (Shipping)</option>
+                            <option value="Completed" selected="@(Model.Status=="Completed")">Hoàn thành (Completed)</option>
+                            <option value="Cancelled" selected="@(Model.Status=="Cancelled")">Đã hủy (Cancelled)</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary">Cập nhật</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cột Danh sách sản phẩm -->
+        <div class="col-md-7">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3 bg-white">
+                    <h6 class="m-0 font-weight-bold">Danh sách sản phẩm (@Model.OrderDetails.Count)</h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>Sản phẩm</th>
+                                    <th class="text-end">Đơn giá</th>
+                                    <th class="text-center">Số lượng</th>
+                                    <th class="text-end">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach(var item in Model.OrderDetails)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="fw-bold">@item.Product?.Name</div>
+                                            <small class="text-muted">Mã SP: @item.ProductId</small>
+                                        </td>
+                                        <td class="text-end">@item.UnitPrice.ToString("#,##0") ₫</td>
+                                        <td class="text-center fw-bold">@item.Quantity</td>
+                                        <td class="text-end fw-bold text-success">@((item.UnitPrice * item.Quantity).ToString("#,##0")) ₫</td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot class="bg-light">
+                                <tr>
+                                    <td colspan="3" class="text-end fw-bold text-dark fs-5">TỔNG CỘNG:</td>
+                                    <td class="text-end fw-bold text-danger fs-5">@Model.TotalAmount.ToString("#,##0") ₫</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
